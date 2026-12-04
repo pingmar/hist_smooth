@@ -1,7 +1,6 @@
 numpy
-hist 
+hist
 uproot
 skhep_testdata
 matplotlib
 scipy
-sklearn

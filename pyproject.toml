@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/pingmar/smoothing_algorithms"
+Homepage = "https://github.com/pingmar/hist_smooth"
 
 [tool.hatch.build]
 sources = ["src"]
