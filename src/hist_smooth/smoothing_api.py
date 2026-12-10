@@ -117,20 +117,21 @@ def tukey_smoothing(data, algorithm, endrule='median', twice=0, var_function=lam
 
 def boost_hist_tukey(hnom, algorithm, endrule='median', twice=0, var_function=lambda h: h):
 
-    num_of_dim = hnom.view().ndim
-    if num_of_dim == 1:
-        data = hnom.values()
+    view = hnom.view()
+    weighted = view.dtype.names is not None and "variance" in view.dtype.names
+    if weighted:
+        data = np.array(view.value)
+        data_var = np.array(view.variance)
     else:
-        data = hnom.view().value
-        data_var = hnom.view().variance
+        data = hnom.values()
 
     mod_data = tukey_smoothing(data=data, algorithm=algorithm, endrule=endrule, twice=twice, var_function=var_function)
-    
-    if num_of_dim == 1:
-        hnom[...] = mod_data 
+
+    if weighted:
+        view.value = mod_data
+        view.variance = var_function(data_var)
     else:
-        hnom.view().value = mod_data  
-        hnom.view().variance = var_function(data_var)
+        hnom[...] = mod_data
 
     return hnom
 
@@ -150,7 +151,7 @@ def smooth_hist_general(hnom_hist, algorithm, hsys_hist=None,
     if algorithm == "monotonic":
         hnew = smooth_rebin_monotonic(hnom_hist, hsys_hist)
     elif algorithm == "parabolic":
-	    hnew = smooth_rebin_parabolic(hnom_hist, hsys_hist)
+        hnew = smooth_rebin_parabolic(hnom_hist, hsys_hist)
     else:
         hnew = boost_hist_tukey(hnom_hist, algorithm, endrule=endrule, twice=twice)
     return hnew
@@ -179,6 +180,6 @@ def boost_hist_rebin(hnom_hist, hsys_hist, nmax, apply_smooth=True):
 
     smoothed = hist_rebin(hnom=hnom, hsys=hsys, hnom_err=hnom_err, nmax=nmax, apply_smooth=apply_smooth)
 
-    hnom[...] = [(i, 0) for i in smoothed]
-    return hnom
+    hnom_hist[...] = [(v, 0.0) for v in smoothed]
+    return hnom_hist
 
